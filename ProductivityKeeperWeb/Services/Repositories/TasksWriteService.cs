@@ -286,6 +286,17 @@ namespace ProductivityKeeperWeb.Services.Repositories
             }
         }
 
+        public async Task<TaskItem> LogTaskTime(int taskId, int seconds)
+        {
+            var task = await _context.Tasks.FindAsync(taskId)
+                ?? throw new ArgumentNullException($"Task was not found with id {taskId}");
+
+            task.ActualDurationSeconds += Math.Max(0, seconds);
+            await _context.SaveChangesAsync();
+
+            return await _tasksReadService.GetTask(task.Id);
+        }
+
         public async Task<TaskItem> ChangeTaskStatus(int taskId)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();

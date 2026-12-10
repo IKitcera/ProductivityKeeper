@@ -12,6 +12,8 @@ namespace ProductivityKeeperWeb.Domain.Models.TaskRelated
         public bool IsChecked { get; set; }
         public int Position { get; set; } = 0;
         public float? ExecutionDuration { get; set; }
+        // time actually spent on the task, summed over all its stopwatch sessions
+        public int ActualDurationSeconds { get; set; } = 0;
 
         public DateTime? Deadline { get; set; }
         public DateTime? DoneDate { get; set; }

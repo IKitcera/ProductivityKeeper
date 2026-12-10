@@ -50,8 +50,12 @@ namespace ProductivityKeeperWeb.Domain.Utils
             timeCtg = FillCategory(timeCtg, unit.Categories);
             aspectCtg = FillCategory(aspectCtg, unit.Categories);
 
-            unit.Categories = unit.Categories.Append(aspectCtg);
-            unit.Categories = unit.Categories.Append(timeCtg);
+            // EF collection navigations must implement ICollection<>; assigning the
+            // result of Enumerable.Append (an AppendPrepend iterator) breaks SaveChanges.
+            var categories = unit.Categories?.ToList() ?? new List<Category>();
+            categories.Add(aspectCtg);
+            categories.Add(timeCtg);
+            unit.Categories = categories;
 
             foreach (var category in unit.Categories)
             {

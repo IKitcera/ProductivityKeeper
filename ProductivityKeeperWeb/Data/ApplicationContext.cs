@@ -20,6 +20,9 @@ namespace ProductivityKeeperWeb.Data
         public DbSet<ArchivedTask> ArchivedTasks { get; set; }
         public DbSet<DonePerDay> DonePerDays { get; set; }
         public DbSet<DiaryItem> DiaryItems { get; set; }
+        public DbSet<TrajectoryState> TrajectoryStates { get; set; }
+        public DbSet<FocusRoutine> FocusRoutines { get; set; }
+        public DbSet<FocusEvent> FocusEvents { get; set; }
 
         public ApplicationContext(DbContextOptions<ApplicationContext> options) : base(options)
         {
@@ -74,6 +77,25 @@ namespace ProductivityKeeperWeb.Data
             modelBuilder.Entity<Unit>()
                .HasMany(x => x.TaskArchive)
                .WithOne(y => y.Unit);
+
+            modelBuilder.Entity<TrajectoryState>()
+               .HasIndex(x => x.UnitId)
+               .IsUnique();
+
+            modelBuilder.Entity<FocusRoutine>()
+               .HasIndex(x => x.UnitId)
+               .IsUnique();
+
+            modelBuilder.Entity<FocusEvent>(e =>
+            {
+                e.Property(x => x.Id).ValueGeneratedNever();
+                e.Property(x => x.Type).HasMaxLength(16).IsRequired();
+                e.Property(x => x.BlockId).HasMaxLength(64);
+                e.Property(x => x.Label).HasMaxLength(200);
+                e.Property(x => x.Reason).HasMaxLength(32);
+                e.Property(x => x.Device).HasMaxLength(16);
+                e.HasIndex(x => new { x.UnitId, x.At });
+            });
 
             base.OnModelCreating(modelBuilder);
         }

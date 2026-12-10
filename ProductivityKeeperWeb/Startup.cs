@@ -18,6 +18,7 @@ using ProductivityKeeperWeb.Domain.Models;
 using ProductivityKeeperWeb.Hubs;
 using ProductivityKeeperWeb.Services;
 using ProductivityKeeperWeb.Services.Repositories;
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
@@ -26,14 +27,16 @@ namespace ProductivityKeeperWeb
 {
     public class Startup
     {
-        private readonly string AllowedClient = string.Empty;
+        private readonly string[] AllowedClient = Array.Empty<string>();
         private const string Policy = "Single";
         private readonly bool _enableHangfire;
 
         public Startup(IConfiguration configuration, IWebHostEnvironment environment)
         {
             Configuration = configuration;
-            AllowedClient = Configuration.GetValue<string>("AllowedClients");
+            AllowedClient = Configuration.GetValue<string>("AllowedClients")
+                ?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                ?? Array.Empty<string>();
             _enableHangfire = !environment.IsDevelopment() || Configuration.GetValue<bool>("Hangfire:Enabled");
         }
 
@@ -173,6 +176,16 @@ namespace ProductivityKeeperWeb
             services.AddScoped<IDiaryRepository, DiaryRepository>();
             services.AddScoped<DiaryService>();
 
+            // Trajectory sync (cross-device goals/habits)
+            services.AddScoped<ITrajectoryRepository, TrajectoryRepository>();
+            services.AddScoped<TrajectoryService>();
+
+            services.AddScoped<IFocusRepository, FocusRepository>();
+            services.AddScoped<FocusService>();
+
+            // Time-driven task maintenance (see Configure() for the recurring schedule)
+            services.AddScoped<ITaskSchedulingService, TaskSchedulingService>();
+
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
@@ -207,6 +220,33 @@ namespace ProductivityKeeperWeb
             if (_enableHangfire)
             {
                 app.UseHangfireDashboard("/hangfire");
+
+                // "Midnight" has to mean midnight for the people using the app, not for
+                // whatever timezone the container happens to boot in (Linux images default
+                // to UTC regardless of where the server actually runs) — anchor the daily
+                // rollover to the app's own timezone, falling back to UTC if that zone
+                // isn't installed rather than failing startup over it.
+                TimeZoneInfo appTimeZone;
+                try
+                {
+                    appTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Kyiv");
+                }
+                catch (TimeZoneNotFoundException)
+                {
+                    appTimeZone = TimeZoneInfo.Utc;
+                }
+
+                RecurringJob.AddOrUpdate<ITaskSchedulingService>(
+                    "promote-tomorrow-to-today",
+                    service => service.PromoteTomorrowTasksToTodayAsync(),
+                    Cron.Daily(0, 0),
+                    new RecurringJobOptions { TimeZone = appTimeZone });
+
+                // hourly is coarse enough that UTC vs local doesn't matter here
+                RecurringJob.AddOrUpdate<ITaskSchedulingService>(
+                    "reset-elapsed-habits",
+                    service => service.ResetElapsedHabitsAsync(),
+                    Cron.Hourly());
             }
         }
 

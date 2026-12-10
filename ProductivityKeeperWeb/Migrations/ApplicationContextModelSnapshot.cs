@@ -17,7 +17,7 @@ namespace ProductivityKeeperWeb.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.5")
+                .HasAnnotation("ProductVersion", "10.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -69,6 +69,82 @@ namespace ProductivityKeeperWeb.Migrations
                     b.HasIndex("StatisticId");
 
                     b.ToTable("DonePerDays");
+                });
+
+            modelBuilder.Entity("ProductivityKeeperWeb.Domain.Models.FocusEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("BlockId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Device")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<int>("Seconds")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TaskId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnitId", "At");
+
+                    b.ToTable("FocusEvents");
+                });
+
+            modelBuilder.Entity("ProductivityKeeperWeb.Domain.Models.FocusRoutine", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("RoutineJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RoutineUpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RunJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RunUpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnitId")
+                        .IsUnique();
+
+                    b.ToTable("FocusRoutines");
                 });
 
             modelBuilder.Entity("ProductivityKeeperWeb.Domain.Models.TaskRelated.ArchivedTask", b =>
@@ -184,6 +260,9 @@ namespace ProductivityKeeperWeb.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("ActualDurationSeconds")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("DateOfCreation")
                         .HasColumnType("datetime2");
 
@@ -273,6 +352,34 @@ namespace ProductivityKeeperWeb.Migrations
                         .IsUnique();
 
                     b.ToTable("Timers");
+                });
+
+            modelBuilder.Entity("ProductivityKeeperWeb.Domain.Models.TrajectoryState", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("GoalsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HabitsJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UnitId")
+                        .IsUnique();
+
+                    b.ToTable("TrajectoryStates");
                 });
 
             modelBuilder.Entity("ProductivityKeeperWeb.Domain.Models.User", b =>

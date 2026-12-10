@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ProductivityKeeperDesktop</RootNamespace>
+    <AssemblyName>ProductivityKeeper</AssemblyName>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!-- the WebView2 package also ships its WPF control; its WindowsBase version clash is harmless here -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+    <!-- the built Angular client this app serves locally, so the timer works without internet -->
+    <ClientDist>$(MSBuildThisFileDirectory)..\ProductivityKeeperClient\dist\productivity-keeper-client\browser\</ClientDist>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="$(ClientDist)**\*" Condition="Exists('$(ClientDist)')" LinkBase="wwwroot" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+  </ItemGroup>
+
+</Project>

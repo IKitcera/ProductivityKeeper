@@ -24,6 +24,7 @@ namespace ProductivityKeeperWeb.Domain.Interfaces
         Task<TaskItem> UpdateTaskItem(TaskItem task);
         Task ReorderTasks(IEnumerable<int> ids);
         Task<TaskItem> ChangeTaskStatus(int taskId);
+        Task<TaskItem> LogTaskTime(int taskId, int seconds);
         Task DeleteTaskItem(int taskId);
 
         // Statistic

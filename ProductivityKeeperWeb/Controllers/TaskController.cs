@@ -72,6 +72,12 @@ namespace ProductivityKeeperWeb.Controllers
             return await _taskWriteService.ChangeTaskStatus(taskId);
         }
 
+        [HttpPost("{id}/log-time")]
+        public async Task<ActionResult<TaskItem>> LogTaskTime(int id, [FromBody] int seconds)
+        {
+            return await _taskWriteService.LogTaskTime(id, seconds);
+        }
+
         [HttpPost]
         public async Task<ActionResult<TaskItem>> PostTask(TaskItem task)
         {
